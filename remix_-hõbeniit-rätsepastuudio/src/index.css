@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap');
+
+@theme {
+  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Lato", sans-serif;
+  --color-bg: #FAFAF8;
+  --color-ink: #2C2C2C;
+  --color-accent: #C9A96E;
+  --color-secondary: #8B7355;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, .font-serif {
+  font-family: var(--font-serif);
+}
+
+.nav-link {
+  @apply relative transition-all duration-300 hover:text-accent font-serif italic text-lg tracking-wide;
+}
+
+.nav-link::after {
+  content: '';
+  @apply absolute -bottom-1 left-0 w-0 h-px bg-accent/40 transition-all duration-500;
+}
+
+.nav-link:hover::after {
+  @apply w-full;
+}
+
+.nav-link-active {
+  @apply text-accent;
+}
+
+.nav-link-active::after {
+  @apply w-full bg-accent;
+}
+
+.btn-primary {
+  @apply px-8 py-3 bg-accent text-white font-medium tracking-wide transition-all duration-300 hover:bg-secondary hover:shadow-lg rounded-full;
+}
+
+.card {
+  @apply bg-white p-8 border border-black/5 shadow-md transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 rounded-2xl;
+}
+
+.input-field {
+  @apply w-full bg-bg border border-black/5 rounded-xl px-4 py-3 focus:border-accent focus:bg-white outline-none transition-all duration-300;
+}
