@@ -26,6 +26,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT,
     description TEXT,
+    long_description TEXT,
     price TEXT,
     icon TEXT,
     is_published INTEGER DEFAULT 1,
@@ -60,6 +61,13 @@ db.exec(`
   );
 `);
 
+// Add long_description column if it doesn't exist (migration for existing databases)
+try {
+  db.exec("ALTER TABLE services ADD COLUMN long_description TEXT");
+} catch (e) {
+  // Column already exists, ignore
+}
+
 // Seed initial data if empty
 const settingsCount = db.prepare("SELECT COUNT(*) as count FROM settings").get() as { count: number };
 if (settingsCount.count === 0) {
@@ -81,10 +89,25 @@ if (settingsCount.count === 0) {
   insertContent.run("about_text_2", "about", "text_2", "Hõbeniit stuudios ei valmi lihtsalt riided – siin sünnib enesekindlus. Kasutame vaid parimaid kangaid ja traditsioonilisi käsitöövõtteid, et tagada tulemus, mis kestab põlvkondi.");
   insertContent.run("about_quote", "about", "quote", "Rätsepatöö on kunst leida tasakaal kanga iseloomu ja inimese hinge vahel.");
 
-  const insertService = db.prepare("INSERT INTO services (title, description, price, icon, display_order) VALUES (?, ?, ?, ?, ?)");
-  insertService.run("Pidulikud kleidid", "Eritellimusel valmivad õhtukleidid ja pidulikud rõivad, mis on loodud just Teie figuuri ja soovide järgi.", "alates 250€", "Sparkles", 0);
-  insertService.run("Pruutkleidid", "Teie unistuste pruutkleit – käsitööna valminud meistriteos, mis muudab Teie erilise päeva unustamatuks.", "alates 800€", "Heart", 1);
-  insertService.run("Parandused ja muutmised", "Kvaliteetne riiete parandamine, lühendamine ja ümbertegemine, et Teie lemmikrõivad istuksid valatult.", "alates 15€", "Scissors", 2);
+  const insertService = db.prepare("INSERT INTO services (title, description, long_description, price, icon, display_order) VALUES (?, ?, ?, ?, ?, ?)");
+  insertService.run(
+    "Pidulikud kleidid",
+    "Eritellimusel valmivad õhtukleidid ja pidulikud rõivad, mis on loodud just Teie figuuri ja soovide järgi.",
+    "Meie stuudios valmib iga pidulik rõivaese täielikult käsitsi, algusest lõpuni. Valime koos Teiega kanga, mis sobib nii Teie kehakujuga kui ka ürituse iseloomuga – olgu selleks kaunistustega pitssatiini, kerget sifongi või rikkalikku velvetti.\n\nIga kleit saab oma ainulaadse lõike, mis on kohandatud just Teie mõõtudele. Meie rätsepad võtavad üle 20 mõõtu, et tagada täiuslik istuvus igast nurgast vaadatuna. Kasutame voodri ja tugikonstruktsioone, mis hoiavad kleidi kuju terve õhtu jooksul.\n\nDetailid on meile ülimalt olulised – käsitsi õmmeldud nööpaugud, kaetud nupid, peened pitsikaunistused või diskreetsed kristallid lisavad igale rõivale just selle isikliku puudutuse, mis muudab selle ainulaadseks.",
+    "alates 250€", "Sparkles", 0
+  );
+  insertService.run(
+    "Pruutkleidid",
+    "Teie unistuste pruutkleit – käsitööna valminud meistriteos, mis muudab Teie erilise päeva unustamatuks.",
+    "Pruutkleit on elu olulisim rõivaese, ja me suhtume selle valmistamisse maksimaalse pühendumuse ning armastusega. Protsess algab esmase konsultatsiooniga, kus räägime läbi Teie nägemuse, eelistused ja unistused.\n\nTeeme vähemalt kaks proovi, et kleit istuks täiuslikult – see on meie lubadus. Kasutame eksklusiivseid Euroopa kangaid: mikado, organza, tüll, pits ja atlas on vaid mõned võimalused. Iga kleit valmib tühja käe alt: lõige, õmblused, vooderdus, luu- ja korseti konstruktsioonid.\n\nPruutkleidi tellimiseks on soovitatav pöörduda meie poole vähemalt 4–6 kuud enne pulmapäeva. Pakume ka pulmapäeval kleidi ettevalmistamise ja viimistlemise teenust kohapeal.",
+    "alates 800€", "Heart", 1
+  );
+  insertService.run(
+    "Parandused ja muutmised",
+    "Kvaliteetne riiete parandamine, lühendamine ja ümbertegemine, et Teie lemmikrõivad istuksid valatult.",
+    "Hea rõivaese ei peaks jääma kappi seepärast, et see ei istu enam hästi või vajab väikest parandust. Meie parandus- ja muutmisteenuses anname Teie lemmikrõivastele uue elu.\n\nTeeme kõikvõimalikke parandusi: lühendame ja pikendame, võtame kitsamaks ja laseme välja, vahetame tõmblukkusid, parandame rikkis õmblusi, asendame nupid ja lisame uusi detaile. Samuti töötleme ja parendame vanu perekonnarõivaid, et need ka järgmistele põlvedele kanda saaks.\n\nKiirparandused teeme reeglina 3–5 tööpäeva jooksul. Suuremad muutmised sõltuvad töö mahust ja arutame täpse aja läbi konsultatsiooni käigus.",
+    "alates 15€", "Scissors", 2
+  );
 
   const insertMedia = db.prepare("INSERT INTO media (url, alt, category) VALUES (?, ?, ?)");
   const mediaItems = [
@@ -204,13 +227,13 @@ async function startServer() {
 
   app.post("/api/services", (req, res) => {
     try {
-      const { id, title, description, price, icon, is_published } = req.body;
+      const { id, title, description, long_description, price, icon, is_published } = req.body;
       if (id) {
-        db.prepare("UPDATE services SET title = ?, description = ?, price = ?, icon = ?, is_published = ? WHERE id = ?")
-          .run(title, description, price, icon, is_published ? 1 : 0, id);
+        db.prepare("UPDATE services SET title = ?, description = ?, long_description = ?, price = ?, icon = ?, is_published = ? WHERE id = ?")
+          .run(title, description, long_description || '', price, icon, is_published ? 1 : 0, id);
       } else {
-        db.prepare("INSERT INTO services (title, description, price, icon, is_published) VALUES (?, ?, ?, ?, ?)")
-          .run(title, description, price, icon || 'Sparkles', is_published !== undefined ? (is_published ? 1 : 0) : 1);
+        db.prepare("INSERT INTO services (title, description, long_description, price, icon, is_published) VALUES (?, ?, ?, ?, ?, ?)")
+          .run(title, description, long_description || '', price, icon || 'Sparkles', is_published !== undefined ? (is_published ? 1 : 0) : 1);
       }
       res.json({ success: true });
     } catch (error) {

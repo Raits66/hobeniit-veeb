@@ -456,12 +456,14 @@ const ServicePage = () => {
             <div className="md:col-span-2 space-y-8">
               <div className="prose prose-lg max-w-none text-ink/80 leading-relaxed">
                 <EditableText id={service.id} table="services" field="description" className="text-xl italic font-serif text-secondary mb-8" />
-                <p>
-                  Meie stuudios läheneme igale tellimusele personaalselt. {service.title || 'See teenus'} on protsess, kus kombineerime Teie visiooni meie pikaajalise kogemuse ja meisterlikkusega. 
-                </p>
-                <p>
-                  Kasutame vaid parimaid kangaid maailma tipptootjatelt ning pöörame tähelepanu igale detailile – alates nööpaukude käsitsi tikkimisest kuni täiusliku voodri valikuni.
-                </p>
+                <div className="space-y-6">
+                  {(service.long_description || '').split('\n\n').filter(Boolean).map((para: string, i: number) => (
+                    <p key={i}>{para}</p>
+                  ))}
+                  {!service.long_description && (
+                    <p className="italic opacity-40">Teenuse kirjeldus puudub. Lisa see admin paneelist.</p>
+                  )}
+                </div>
                 <h4 className="text-2xl font-serif text-ink mt-12 mb-4">Kuidas protsess toimub?</h4>
                 <ul className="space-y-4 list-none p-0">
                   <li className="flex items-start space-x-3">
@@ -1354,10 +1356,20 @@ const AdminPanel = () => {
                         />
                       </div>
                       <div>
+                        <label className="text-xs uppercase tracking-widest text-ink/50 block mb-1">Pikk kirjeldus (teenuse lehel)</label>
+                        <textarea
+                          value={editingService.long_description || ''}
+                          onChange={e => setEditingService({...editingService, long_description: e.target.value})}
+                          className="w-full border-b border-black/10 p-1 outline-none focus:border-accent resize-none"
+                          rows={6}
+                          placeholder="Tühi rida lõigete vahel. Näit: Esimene lõik...\n\nTeine lõik..."
+                        />
+                      </div>
+                      <div>
                         <label className="text-xs uppercase tracking-widest text-ink/50 block mb-1">Hind</label>
-                        <input 
-                          type="text" 
-                          value={editingService.price} 
+                        <input
+                          type="text"
+                          value={editingService.price}
                           onChange={e => setEditingService({...editingService, price: e.target.value})}
                           className="w-full border-b border-black/10 p-1 outline-none focus:border-accent"
                           required
